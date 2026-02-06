@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑文章 - 我的个人博客</title>
+    <style>
+        /* 复用index.html的一些样式 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background-color: #f9f9f9; max-width: 800px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; padding: 2rem; border-radius: 10px; margin-bottom: 2rem; }
+        h1 { font-size: 2rem; }
+        .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50; }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        textarea { min-height: 300px; resize: vertical; }
+        .btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: #2980b9; }
+        .btn-secondary { background: #95a5a6; }
+        .btn-secondary:hover { background: #7f8c8d; }
+        .footer { text-align: center; margin-top: 2rem; color: #95a5a6; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📝 编辑文章</h1>
+        <p>完善你的创作</p>
+    </header>
+    
+    <div class="container">
+        <!-- 表单将提交到 /update/{{ article.id }} 这个URL -->
+        <form action="{{ url_for('update', article_id=article.id) }}" method="POST">
+            <div class="form-group">
+                <label for="title">文章标题</label>
+                <input type="text" id="title" name="title" required placeholder="请输入一个吸引人的标题..." value="{{ article.title }}">
+            </div>
+            <div class="form-group">
+                <label for="content">文章内容 (支持Markdown)</label>
+                <textarea id="content" name="content" required placeholder="开始你的创作...">{{ article.content }}</textarea>
+            </div>
+            <div style="text-align: center;">
+                <button type="submit" class="btn">💾 保存修改</button>
+                <a href="{{ url_for('detail', article_id=article.id) }}" class="btn btn-secondary" style="margin-left: 10px;">← 返回文章</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="footer">
+        <p>© 2024 我的个人博客</p>
+    </div>
+</body>
+</html>

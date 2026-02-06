@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人博客 (API版)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo i { color: var(--success); }
+        nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .user-info {
+            color: var(--gray);
+            margin-right: 1rem;
+        }
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--secondary); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+        .main-content {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .sidebar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+        .card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--primary);
+        }
+        .card h3 { margin-bottom: 0.5rem; color: var(--primary); }
+        .card .meta {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .card .actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .message {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .hidden { display: none !important; }
+        #loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+        }
+        #loading i { font-size: 2rem; margin-bottom: 1rem; }
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-blog"></i>
+                <span>我的API博客</span>
+            </div>
+            <nav id="nav">
+                <!-- 导航内容由JavaScript动态生成 -->
+                <div id="loading-nav">
+                    <i class="fas fa-spinner fa-spin"></i> 加载中...
+                </div>
+            </nav>
+        </header>
+
+        <!-- 主内容区：不同的“页面”会在这里切换 -->
+        <div class="container">
+            <div class="main-content">
+                <!-- 消息提示区 -->
+                <div id="message" class="message hidden"></div>
+
+                <!-- 各个“页面”的容器 -->
+                <div id="page-content">
+                    <div id="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>正在加载...</p>
+                    </div>
+                    <!-- 文章列表页 (默认) -->
+                    <div id="home-page" class="hidden">
+                        <h2><i class="fas fa-newspaper"></i> 最新文章</h2>
+                        <div id="articles-container">
+                            <!-- 文章卡片将由JS动态插入 -->
+                        </div>
+                    </div>
+                    <!-- 登录页 -->
+                    <div id="login-page" class="hidden">
+                        <h2><i class="fas fa-sign-in-alt"></i> 用户登录</h2>
+                        <form id="login-form">
+                            <div class="form-group">
+                                <label for="login-username">用户名</label>
+                                <input type="text" id="login-username" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">密码</label>
+                                <input type="password" id="login-password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">登录</button>
+                            <button type="button" class="btn btn-outline" onclick="showPage('register-page')">没有账号？去注册</button>
+                        </form>
+                    </div>
+                    <!-- 注册页 -->
+                    <div id="register-page" class="hidden">
+                        <h2><i class="fas fa-user-plus"></i> 用户注册</h2>
+                        <form id="register-form">
+                            <div class="form-group">
+                                <label for="register-username">用户名</label>
+                                <input type="text" id="register-username" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-password">密码</label>
+                                <input type="password" id="register-password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-success">注册</button>
+                            <button type="button" class="btn btn-outline" onclick="showPage('login-page')">已有账号？去登录</button>
+                        </form>
+                    </div>
+                    <!-- 文章详情页 -->
+                    <div id="detail-page" class="hidden">
+                        <div id="detail-content">
+                            <!-- 文章详情将由JS动态插入 -->
+                        </div>
+                    </div>
+                    <!-- 文章编辑/创建页 -->
+                    <div id="editor-page" class="hidden">
+                        <h2 id="editor-title"><i class="fas fa-edit"></i> 撰写新文章</h2>
+                        <form id="editor-form">
+                            <input type="hidden" id="edit-article-id">
+                            <div class="form-group">
+                                <label for="edit-title">文章标题</label>
+                                <input type="text" id="edit-title" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-content">文章内容</label>
+                                <textarea id="edit-content" class="form-control" rows="12" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="editor-submit-btn">发布</button>
+                            <button type="button" class="btn btn-outline" onclick="showPage('home-page')">取消</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <h3><i class="fas fa-info-circle"></i> 关于本项目</h3>
+                <p>这是一个<strong>前后端分离</strong>的博客系统演示。</p>
+                <ul style="padding-left: 1.2rem; margin-top: 1rem;">
+                    <li>前端：纯 HTML/CSS/JavaScript</li>
+                    <li>后端：Python Flask RESTful API</li>
+                    <li>数据库：SQLite</li>
+                    <li>功能：完整的用户认证与文章CRUD</li>
+                </ul>
+                <hr style="margin: 1.5rem 0;">
+                <h3><i class="fas fa-chart-line"></i> 系统状态</h3>
+                <p>文章总数：<strong id="article-count">0</strong> 篇</p>
+                <p>当前用户：<strong id="current-user-name">未登录</strong></p>
+                <p>API状态：<span id="api-status" style="color: var(--success);"><i class="fas fa-circle"></i> 正常</span></p>
+            </div>
+        </div>
+
+        <!-- 浮动按钮：写文章 -->
+        <button id="fab" class="btn btn-primary fab hidden" onclick="showEditor()">
+            <i class="fas fa-pen"></i>
+        </button>
+    </div>
+
+    <!-- 主要的JavaScript应用逻辑 -->
+    <script src="app.js"></script>
+</body>
+</html>
